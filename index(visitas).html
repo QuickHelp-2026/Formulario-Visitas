@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe de Visita — Quick / Cafam</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0d0d0d;
+    --yellow: #F5C400;
+    --yellow-dark: #C89C00;
+    --yellow-light: #FFF8D6;
+    --white: #ffffff;
+    --gray-100: #F7F7F5;
+    --gray-200: #EBEBEA;
+    --gray-400: #9E9E9B;
+    --gray-600: #5A5A58;
+    --gray-800: #2C2C2A;
+    --success: #1D9E75;
+    --danger: #D85A30;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gray-100);
+    color: var(--black);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--black);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--yellow);
+  }
+  .header-logos { display: flex; align-items: center; gap: 20px; }
+  .header-logos img { height: 36px; object-fit: contain; filter: brightness(0) invert(1); }
+  .header-logos .logo-cafam { filter: none; height: 32px; }
+  .logo-sep { width: 1px; height: 32px; background: #333; }
+  .header-title {
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: right;
+    opacity: 0.8;
+  }
+  .header-badge {
+    background: var(--yellow);
+    color: var(--black);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 99px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: inline-block;
+  }
+
+  /* LAYOUT */
+  .container { max-width: 900px; margin: 0 auto; padding: 28px 20px 60px; }
+
+  /* TABS */
+  .tabs-nav {
+    display: flex;
+    gap: 4px;
+    background: var(--black);
+    border-radius: var(--radius-lg);
+    padding: 6px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-nav::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    color: var(--gray-400);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn.active {
+    background: var(--yellow);
+    color: var(--black);
+    font-weight: 600;
+  }
+  .tab-btn:hover:not(.active) { color: var(--white); background: #222; }
+  .tab-btn .tab-num {
+    background: rgba(255,255,255,0.12);
+    border-radius: 99px;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+  .tab-btn.active .tab-num { background: rgba(0,0,0,0.15); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--gray-200);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gray-400);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 14px;
+    background: var(--yellow);
+    border-radius: 99px;
+  }
+
+  /* FORM ELEMENTS */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.full { grid-template-columns: 1fr; }
+  @media(max-width: 600px) { .form-grid, .form-grid.three { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-600);
+    letter-spacing: 0.02em;
+  }
+  .field input, .field select, .field textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    background: var(--white);
+    color: var(--black);
+    transition: border-color 0.15s;
+    outline: none;
+    width: 100%;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--yellow);
+    box-shadow: 0 0 0 3px rgba(245,196,0,0.12);
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+
+  /* RATING SCALE */
+  .question-block { margin-bottom: 14px; border-bottom: 1px solid var(--gray-100); padding-bottom: 14px; }
+  .question-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .question-text { font-size: 13px; color: var(--gray-800); margin-bottom: 8px; font-weight: 400; line-height: 1.5; }
+  .rating-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rating-label { font-size: 11px; color: var(--gray-400); }
+  .rating-options { display: flex; gap: 6px; }
+  .rating-options label {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 3px; cursor: pointer;
+  }
+  .rating-options input[type="radio"] { display: none; }
+  .rating-options .pip {
+    width: 34px; height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--gray-200);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    color: var(--gray-400);
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .rating-options input[type="radio"]:checked + .pip {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--black);
+  }
+  .rating-options label:hover .pip { border-color: var(--yellow-dark); color: var(--black); }
+
+  .yn-options { display: flex; gap: 8px; }
+  .yn-options label { cursor: pointer; }
+  .yn-options input[type="radio"] { display: none; }
+  .yn-chip {
+    padding: 6px 18px;
+    border-radius: 99px;
+    border: 1.5px solid var(--gray-200);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-600);
+    transition: all 0.15s;
+    display: block;
+    cursor: pointer;
+  }
+  .yn-options input[type="radio"]:checked + .yn-chip {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--black);
+  }
+
+  /* MENSAJERO SECTION */
+  .mensajero-card {
+    background: var(--gray-100);
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .mensajero-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--gray-200);
+  }
+  .mensajero-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--black);
+    color: var(--yellow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .mensajero-title { font-size: 14px; font-weight: 600; color: var(--black); }
+  .mensajero-sub { font-size: 11px; color: var(--gray-400); }
+
+  /* COUNTER */
+  .counter-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--gray-100);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    border: 1.5px solid var(--gray-200);
+    margin-bottom: 20px;
+  }
+  .counter-label { font-size: 13px; font-weight: 500; color: var(--gray-800); flex: 1; }
+  .counter-btn {
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--gray-200);
+    background: var(--white);
+    font-size: 18px; font-weight: 300;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--black);
+    transition: all 0.15s;
+    line-height: 1;
+  }
+  .counter-btn:hover { border-color: var(--yellow); background: var(--yellow-light); }
+  .counter-num {
+    font-size: 22px; font-weight: 600;
+    min-width: 32px; text-align: center;
+    color: var(--black);
+  }
+
+  /* PHOTO UPLOAD */
+  .photo-upload-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media(max-width: 600px) { .photo-upload-grid { grid-template-columns: 1fr 1fr; } }
+  .photo-slot {
+    border: 2px dashed var(--gray-200);
+    border-radius: var(--radius-md);
+    aspect-ratio: 4/3;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.15s, background 0.15s;
+    background: var(--gray-100);
+  }
+  .photo-slot:hover { border-color: var(--yellow); background: var(--yellow-light); }
+  .photo-slot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .photo-slot-icon { font-size: 26px; margin-bottom: 6px; }
+  .photo-slot-label { font-size: 11px; color: var(--gray-400); font-weight: 500; text-align: center; padding: 0 8px; }
+  .photo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-md); }
+  .photo-remove {
+    position: absolute; top: 6px; right: 6px;
+    background: rgba(0,0,0,0.7);
+    color: white; border: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2;
+    display: none;
+  }
+  .photo-slot.filled .photo-remove { display: flex; }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .btn-primary { background: var(--yellow); color: var(--black); }
+  .btn-primary:hover { background: var(--yellow-dark); }
+  .btn-dark { background: var(--black); color: var(--white); }
+  .btn-dark:hover { background: #333; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--gray-200); color: var(--gray-800); }
+  .btn-outline:hover { border-color: var(--black); background: var(--gray-100); }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--gray-200);
+  }
+
+  /* ALERT / INFO */
+  .info-box {
+    background: var(--yellow-light);
+    border: 1.5px solid #F5C400;
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--gray-800);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .info-box span { font-size: 16px; flex-shrink: 0; }
+
+  /* OBSERVACIONES */
+  .obs-field { margin-top: 10px; }
+
+  /* MODAL / REPORT */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    max-width: 780px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .modal-header {
+    background: var(--black);
+    padding: 20px 28px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    border-bottom: 3px solid var(--yellow);
+  }
+  .modal-header h2 { color: var(--white); font-size: 16px; font-weight: 600; }
+  .modal-header .modal-meta { color: var(--gray-400); font-size: 12px; margin-top: 3px; }
+  .modal-close {
+    background: #333; border: none; color: var(--white);
+    width: 30px; height: 30px; border-radius: 50%;
+    cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-body { padding: 28px; }
+  .report-section { margin-bottom: 24px; }
+  .report-section-title {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--gray-400);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .report-section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--gray-200);
+  }
+  .report-row {
+    display: flex; justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+  }
+  .report-row .rk { color: var(--gray-600); }
+  .report-row .rv { font-weight: 500; color: var(--black); text-align: right; }
+  .score-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--yellow);
+    color: var(--black);
+    font-size: 12px; font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 99px;
+  }
+  .summary-box {
+    background: var(--gray-100);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--gray-800);
+    margin-top: 8px;
+    border-left: 4px solid var(--yellow);
+  }
+  .modal-footer {
+    padding: 18px 28px;
+    border-top: 1px solid var(--gray-200);
+    display: flex; gap: 10px; flex-wrap: wrap;
+    background: var(--gray-100);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .status-pill {
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .status-good { background: #E1F5EE; color: #0F6E56; }
+  .status-warn { background: #FAEEDA; color: #854F0B; }
+  .status-bad { background: #FAECE7; color: #993C1D; }
+
+  /* PROGRESS BAR */
+  .progress-wrap { height: 4px; background: var(--gray-200); border-radius: 99px; margin-bottom: 28px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--yellow); border-radius: 99px; transition: width 0.3s; }
+
+  /* SENDING STATE */
+  .sending-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .sending-overlay.open { display: flex; }
+  .sending-text { color: var(--white); font-size: 15px; font-weight: 500; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid #333;
+    border-top-color: var(--yellow);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* PRINT */
+  @media print {
+    .header, .tabs-nav, .nav-row, .modal-footer, .btn { display: none !important; }
+    .modal { max-height: none; box-shadow: none; }
+    .modal-overlay { position: relative; display: block; background: none; }
+  }
+
+  /* TOOLTIP */
+  .tooltip-wrap { position: relative; display: inline-block; }
+  .tooltip-wrap .tip {
+    position: absolute; bottom: calc(100% + 6px); left: 50%;
+    transform: translateX(-50%);
+    background: var(--black); color: var(--white);
+    font-size: 11px; padding: 5px 10px; border-radius: var(--radius-sm);
+    white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity 0.15s; z-index: 99;
+  }
+  .tooltip-wrap:hover .tip { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logos">
+    <img src="https://i.ibb.co/KjmjjvNZ/Captura-de-pantalla-2025-09-15-161315.jpg" alt="Quick" style="height:34px;filter:none;">
+    <div class="logo-sep"></div>
+    <img src="https://i.ibb.co/Tq23KgR9/download-removebg-preview.png" alt="Cafam" class="logo-cafam">
+  </div>
+  <div style="text-align:right">
+    <div class="header-title">Informe de Seguimiento y Evaluación</div>
+    <span class="header-badge">En Instalaciones del Cliente</span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:20%"></div></div>
+
+  <!-- TABS NAV -->
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="goTab(0)"><span class="tab-num">1</span> Datos Generales</button>
+    <button class="tab-btn" onclick="goTab(1)"><span class="tab-num">2</span> Evaluación Regente</button>
+    <button class="tab-btn" onclick="goTab(2)"><span class="tab-num">3</span> Evaluación Mensajeros</button>
+    <button class="tab-btn" onclick="goTab(3)"><span class="tab-num">4</span> Observaciones</button>
+    <button class="tab-btn" onclick="goTab(4)"><span class="tab-num">5</span> Evidencias</button>
+  </div>
+
+  <!-- ===== TAB 1: DATOS GENERALES ===== -->
+  <div class="tab-panel active" id="tab0">
+    <div class="card">
+      <div class="card-title">Información de la visita</div>
+      <div class="form-grid three">
+        <div class="field">
+          <label>Nombre del punto / droguería *</label>
+          <input type="text" id="nombrePunto" placeholder="Ej. Cafam Floresta" required>
+        </div>
+        <div class="field">
+          <label>Tipo de operación *</label>
+          <select id="tipoOperacion">
+            <option value="">Seleccionar...</option>
+            <option>Cafam Comercial</option>
+            <option>Cafam Institucional</option>
+            <option>Cafam Biológicos</option>
+            <option>Heel Colombia</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ciudad *</label>
+          <input type="text" id="ciudad" placeholder="Ej. Bogotá">
+        </div>
+      </div>
+      <div class="form-grid three" style="margin-top:14px">
+        <div class="field">
+          <label>Fecha de visita *</label>
+          <input type="date" id="fechaVisita">
+        </div>
+        <div class="field">
+          <label>Hora de visita *</label>
+          <input type="time" id="horaVisita">
+        </div>
+        <div class="field">
+          <label>Nombre del coordinador *</label>
+          <input type="text" id="nombreCoord" placeholder="Nombre completo">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Datos del encargado / regente del punto</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Nombre completo del regente *</label>
+          <input type="text" id="nombreRegente" placeholder="Nombre completo">
+        </div>
+        <div class="field">
+          <label>Número telefónico</label>
+          <input type="tel" id="telRegente" placeholder="Ej. 311 123 4567">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Notificaciones del informe</div>
+      <div class="info-box">
+        <span>📧</span>
+        El informe generado se enviará automáticamente a <strong>maryuri.lopez@quick.com.co</strong>. Puedes agregar un correo adicional a continuación.
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Correo adicional (copia)</label>
+          <input type="email" id="correoAdicional" placeholder="coordinador@quick.com.co">
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <div></div>
+      <button class="btn btn-primary" onclick="goTab(1)">Siguiente → Evaluación Regente</button>
+    </div>
+  </div>
+
+  <!-- ===== TAB 2: EVALUACIÓN REGENTE ===== -->
+  <div class="tab-panel" id="tab1">
+    <div class="card">
+      <div class="card-title">Evaluación con el encargado del punto</div>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:18px;">Califique cada ítem del 1 al 5 según la percepción del regente sobre los mensajeros asignados al punto.</p>
+
+      <div id="regentePreguntasList"></div>
+
+      <div class="obs-field">
+        <div class="field form-grid full" style="margin-top:12px">
+          <label>Observaciones generales del regente</label>
+          <textarea id="obsRegente" placeholder="Novedades, comentarios o situaciones relevantes mencionadas por el encargado del punto..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goTab(0)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goTab(2)">Siguiente → Mensajeros</button>
+    </div>
+  </div>
+
+  <!-- ===== TAB 3: MENSAJEROS ===== -->
+  <div class="tab-panel" id="tab2">
+    <div class="card">
+      <div class="card-title">Cantidad de mensajeros en el punto</div>
+      <div class="counter-control">
+        <div class="counter-label">¿Cuántos mensajeros hay actualmente en este punto?</div>
+        <button class="counter-btn" onclick="adjustCount(-1)">−</button>
+        <div class="counter-num" id="countDisplay">1</div>
+        <button class="counter-btn" onclick="adjustCount(1)">+</button>
+      </div>
+      <div id="mensajerosContainer"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goTab(1)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goTab(3)">Siguiente → Observaciones</button>
+    </div>
+  </div>
+
+  <!-- ===== TAB 4: OBSERVACIONES ===== -->
+  <div class="tab-panel" id="tab3">
+    <div class="card">
+      <div class="card-title">Resumen y observaciones de la visita</div>
+      <div class="form-grid full">
+        <div class="field">
+          <label>¿Se detectaron novedades o incidentes durante la visita?</label>
+          <div class="yn-options" style="margin-top:4px">
+            <label><input type="radio" name="novedades" value="Si"> <span class="yn-chip">Sí</span></label>
+            <label><input type="radio" name="novedades" value="No"> <span class="yn-chip">No</span></label>
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Descripción de novedades</label>
+          <textarea id="descNovedades" placeholder="Describa brevemente cualquier novedad, queja o situación particular detectada..."></textarea>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Recomendaciones para el punto</label>
+          <textarea id="recomendaciones" placeholder="Acciones de mejora sugeridas para el punto, mensajeros o coordinación..."></textarea>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Compromisos acordados con el punto</label>
+          <textarea id="compromisos" placeholder="Acuerdos establecidos durante la visita entre el coordinador y el punto..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Calificación general de la visita</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <label style="cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px">
+          <input type="radio" name="calVisita" value="Excelente"> Excelente
+        </label>
+        <label style="cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px">
+          <input type="radio" name="calVisita" value="Buena"> Buena
+        </label>
+        <label style="cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px">
+          <input type="radio" name="calVisita" value="Regular"> Regular
+        </label>
+        <label style="cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px">
+          <input type="radio" name="calVisita" value="Deficiente"> Deficiente
+        </label>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goTab(2)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goTab(4)">Siguiente → Evidencias</button>
+    </div>
+  </div>
+
+  <!-- ===== TAB 5: EVIDENCIAS ===== -->
+  <div class="tab-panel" id="tab4">
+    <div class="card">
+      <div class="card-title">Evidencias fotográficas</div>
+      <div class="info-box">
+        <span>📸</span>
+        Adjunte las fotos requeridas. Toque cada recuadro para seleccionar la imagen desde su dispositivo.
+      </div>
+      <div class="photo-upload-grid">
+        <div class="photo-slot" id="slot0" onclick="triggerUpload(0)">
+          <input type="file" accept="image/*" id="file0" onchange="loadPhoto(0)">
+          <div class="photo-slot-icon">🏢</div>
+          <div class="photo-slot-label">Fachada de la droguería</div>
+          <button class="photo-remove" onclick="removePhoto(event,0)">×</button>
+        </div>
+        <div class="photo-slot" id="slot1" onclick="triggerUpload(1)">
+          <input type="file" accept="image/*" id="file1" onchange="loadPhoto(1)">
+          <div class="photo-slot-icon">🚴</div>
+          <div class="photo-slot-label">Foto de los mensajeros</div>
+          <button class="photo-remove" onclick="removePhoto(event,1)">×</button>
+        </div>
+        <div class="photo-slot" id="slot2" onclick="triggerUpload(2)">
+          <input type="file" accept="image/*" id="file2" onchange="loadPhoto(2)">
+          <div class="photo-slot-icon">👥</div>
+          <div class="photo-slot-label">Foto con colaboradores del punto</div>
+          <button class="photo-remove" onclick="removePhoto(event,2)">×</button>
+        </div>
+        <div class="photo-slot" id="slot3" onclick="triggerUpload(3)">
+          <input type="file" accept="image/*" id="file3" onchange="loadPhoto(3)">
+          <div class="photo-slot-icon">📷</div>
+          <div class="photo-slot-label">Foto adicional 1</div>
+          <button class="photo-remove" onclick="removePhoto(event,3)">×</button>
+        </div>
+        <div class="photo-slot" id="slot4" onclick="triggerUpload(4)">
+          <input type="file" accept="image/*" id="file4" onchange="loadPhoto(4)">
+          <div class="photo-slot-icon">📷</div>
+          <div class="photo-slot-label">Foto adicional 2</div>
+          <button class="photo-remove" onclick="removePhoto(event,4)">×</button>
+        </div>
+        <div class="photo-slot" id="slot5" onclick="triggerUpload(5)">
+          <input type="file" accept="image/*" id="file5" onchange="loadPhoto(5)">
+          <div class="photo-slot-icon">📷</div>
+          <div class="photo-slot-label">Foto adicional 3</div>
+          <button class="photo-remove" onclick="removePhoto(event,5)">×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goTab(3)">← Atrás</button>
+      <button class="btn btn-dark" onclick="finalizarFormulario()">✓ Finalizar y generar informe</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- SENDING OVERLAY -->
+<div class="sending-overlay" id="sendingOverlay">
+  <div class="spinner"></div>
+  <div class="sending-text">Generando informe...</div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2>Informe de Visita — Quick / Cafam</h2>
+        <div class="modal-meta" id="reportMeta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="reportBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="window.print()">🖨 Imprimir / PDF</button>
+      <button class="btn btn-dark" onclick="copyReportText()">📋 Copiar resumen</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// DATA
+// ==========================================
+const preguntasRegente = [
+  "¿El domiciliario es puntual con la hora de ingreso a la droguería, según su horario establecido?",
+  "¿Cuenta con excelente presentación personal, uso de dotación completa, peluqueado y sin la utilización de cualquier tipo de arete y/o piercing?",
+  "¿Es ágil en la entrega de domicilios, cumpliendo con la promesa de entrega establecida por el cliente?",
+  "¿Responde de manera positiva con disposición de cambio ante situaciones establecidas por el cliente (entregas fuera de zona, transferencias entre droguerías, horas extras, etc.)?",
+  "¿Se adapta a trabajar de buena manera y con excelente comportamiento entre compañeros (regentes y otros domiciliarios)?",
+  "¿Establece prioridades en sus tareas laborales, usando el teléfono responsablemente sin retirarse de la droguería para trámites personales?",
+  "¿Procura la satisfacción del cliente generando una buena atención en el momento de realizar una entrega?",
+  "¿Se han generado quejas por parte del cliente hacia el domiciliario?",
+  "¿Cuenta con buen conocimiento de la zona, generando entregas rápidas durante su jornada laboral?",
+  "¿Tiene precaución al transportar medicamentos para que lleguen en perfectas condiciones al cliente?",
+  "¿Se han generado quejas por posibles deficiencias en el producto por mal transporte?"
+];
+
+const preguntasMensajero = [
+  "¿Se siente a gusto en el punto o ha tenido alguna novedad negativa?",
+  "¿El trato del regente hacia usted es adecuado y respetuoso?",
+  "¿Cuenta con área de espera o descanso en el punto?",
+  "¿Tiene dotación completa y en buen estado (casco, chaleco, mochila, etc.)?",
+  "¿Ha tenido novedades con temas de pago (retrasos, descuentos no acordados, etc.)?",
+  "¿Siente que la comunicación con el coordinador es adecuada y oportuna?",
+  "¿La plataforma tecnológica le está funcionando correctamente?",
+  "¿Ha recibido capacitación suficiente sobre el proceso de entrega y protocolos del cliente?",
+  "¿Tiene alguna sugerencia o necesidad de mejora para el punto o la operación?"
+];
+
+let mensajerosCount = 1;
+let tabActual = 0;
+
+// ==========================================
+// INIT
+// ==========================================
+document.addEventListener('DOMContentLoaded', function() {
+  const today = new Date();
+  document.getElementById('fechaVisita').value = today.toISOString().split('T')[0];
+  const hh = String(today.getHours()).padStart(2,'0');
+  const mm = String(today.getMinutes()).padStart(2,'0');
+  document.getElementById('horaVisita').value = hh + ':' + mm;
+  renderRegentPreguntas();
+  renderMensajeros(mensajerosCount);
+});
+
+// ==========================================
+// TABS
+// ==========================================
+function goTab(idx) {
+  document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  tabActual = idx;
+  const pct = Math.round((idx+1)/5*100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ==========================================
+// REGENTE PREGUNTAS
+// ==========================================
+function renderRegentPreguntas() {
+  const container = document.getElementById('regentePreguntasList');
+  container.innerHTML = '';
+  preguntasRegente.forEach((q, i) => {
+    const isInverse = (i === 7 || i === 10); // preguntas negativas
+    const div = document.createElement('div');
+    div.className = 'question-block';
+    div.innerHTML = `
+      <div class="question-text">${i+1}. ${q} ${isInverse ? '<span style="font-size:10px;background:#FAECE7;color:#993C1D;padding:2px 7px;border-radius:99px;font-weight:600">Indicador negativo</span>' : ''}</div>
+      <div class="rating-row">
+        <span class="rating-label">Mal</span>
+        <div class="rating-options">
+          ${[1,2,3,4,5].map(n => `<label><input type="radio" name="rp_${i}" value="${n}"><span class="pip">${n}</span></label>`).join('')}
+        </div>
+        <span class="rating-label">Excelente</span>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ==========================================
+// MENSAJEROS
+// ==========================================
+function adjustCount(delta) {
+  mensajerosCount = Math.max(1, Math.min(15, mensajerosCount + delta));
+  document.getElementById('countDisplay').textContent = mensajerosCount;
+  renderMensajeros(mensajerosCount);
+}
+
+function renderMensajeros(count) {
+  const container = document.getElementById('mensajerosContainer');
+  const existing = container.querySelectorAll('.mensajero-card').length;
+
+  // Add or remove cards
+  while (container.querySelectorAll('.mensajero-card').length > count) {
+    container.removeChild(container.lastElementChild);
+  }
+  while (container.querySelectorAll('.mensajero-card').length < count) {
+    const idx = container.querySelectorAll('.mensajero-card').length;
+    container.appendChild(createMensajeroCard(idx));
+  }
+  // Update numbering
+  container.querySelectorAll('.mensajero-title').forEach((t,i) => {
+    t.textContent = 'Mensajero #' + (i+1);
+  });
+  container.querySelectorAll('.mensajero-avatar').forEach((a,i) => {
+    a.textContent = 'M' + (i+1);
+  });
+}
+
+function createMensajeroCard(idx) {
+  const card = document.createElement('div');
+  card.className = 'mensajero-card';
+  let preguntas = preguntasMensajero.map((q, qi) => `
+    <div class="question-block">
+      <div class="question-text">${qi+1}. ${q}</div>
+      <div class="rating-row">
+        <span class="rating-label">Mal</span>
+        <div class="rating-options">
+          ${[1,2,3,4,5].map(n => `<label><input type="radio" name="mp_${idx}_${qi}" value="${n}"><span class="pip">${n}</span></label>`).join('')}
+        </div>
+        <span class="rating-label">Excelente</span>
+      </div>
+    </div>
+  `).join('');
+
+  card.innerHTML = `
+    <div class="mensajero-header">
+      <div class="mensajero-avatar">M${idx+1}</div>
+      <div>
+        <div class="mensajero-title">Mensajero #${idx+1}</div>
+        <div class="mensajero-sub">Complete los datos y evaluación del mensajero</div>
+      </div>
+    </div>
+    <div class="form-grid" style="margin-bottom:16px">
+      <div class="field">
+        <label>Nombre completo *</label>
+        <input type="text" id="m_nombre_${idx}" placeholder="Nombre del mensajero">
+      </div>
+      <div class="field">
+        <label>Número de cédula</label>
+        <input type="text" id="m_cedula_${idx}" placeholder="Cédula">
+      </div>
+      <div class="field">
+        <label>Teléfono de contacto</label>
+        <input type="tel" id="m_tel_${idx}" placeholder="Teléfono">
+      </div>
+      <div class="field">
+        <label>Tiempo en el punto</label>
+        <select id="m_tiempo_${idx}">
+          <option value="">Seleccionar...</option>
+          <option>Menos de 1 mes</option>
+          <option>1 - 3 meses</option>
+          <option>3 - 6 meses</option>
+          <option>6 - 12 meses</option>
+          <option>Más de 1 año</option>
+        </select>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--gray-400);margin-bottom:12px">
+      Evaluación del mensajero
+    </div>
+    ${preguntas}
+    <div class="field" style="margin-top:12px">
+      <label>Observaciones adicionales del mensajero</label>
+      <textarea id="m_obs_${idx}" placeholder="Novedades, situaciones especiales, recomendaciones..."></textarea>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>¿Se recomienda continuar con este mensajero en el punto?</label>
+      <div class="yn-options" style="margin-top:4px">
+        <label><input type="radio" name="m_rec_${idx}" value="Si"> <span class="yn-chip">Sí, es óptimo</span></label>
+        <label><input type="radio" name="m_rec_${idx}" value="Revision"> <span class="yn-chip">Requiere seguimiento</span></label>
+        <label><input type="radio" name="m_rec_${idx}" value="No"> <span class="yn-chip">No se recomienda</span></label>
+      </div>
+    </div>
+  `;
+  return card;
+}
+
+// ==========================================
+// PHOTOS
+// ==========================================
+function triggerUpload(idx) {
+  document.getElementById('file' + idx).click();
+}
+function loadPhoto(idx) {
+  const file = document.getElementById('file' + idx).files[0];
+  if (!file) return;
+  const slot = document.getElementById('slot' + idx);
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    let img = slot.querySelector('img');
+    if (!img) {
+      img = document.createElement('img');
+      slot.appendChild(img);
+    }
+    img.src = e.target.result;
+    slot.classList.add('filled');
+    slot.querySelector('.photo-slot-icon').style.display = 'none';
+    slot.querySelector('.photo-slot-label').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+function removePhoto(e, idx) {
+  e.stopPropagation();
+  const slot = document.getElementById('slot' + idx);
+  const img = slot.querySelector('img');
+  if (img) img.remove();
+  slot.classList.remove('filled');
+  slot.querySelector('.photo-slot-icon').style.display = '';
+  slot.querySelector('.photo-slot-label').style.display = '';
+  document.getElementById('file' + idx).value = '';
+}
+
+// ==========================================
+// SCORING HELPERS
+// ==========================================
+function getScores(prefix, count) {
+  const scores = [];
+  for (let i = 0; i < count; i++) {
+    const sel = document.querySelector(`input[name="${prefix}${i}"]:checked`);
+    if (sel) scores.push(parseInt(sel.value));
+  }
+  return scores;
+}
+function avg(arr) {
+  if (!arr.length) return null;
+  return arr.reduce((a,b)=>a+b,0)/arr.length;
+}
+function scoreColor(v) {
+  if (v === null) return 'var(--gray-400)';
+  if (v >= 4.5) return '#0F6E56';
+  if (v >= 3) return '#854F0B';
+  return '#993C1D';
+}
+function scoreLabel(v) {
+  if (v === null) return '—';
+  if (v >= 4.5) return 'Excelente';
+  if (v >= 3) return 'Satisfactorio';
+  if (v >= 2) return 'Regular';
+  return 'Deficiente';
+}
+function statusCls(v) {
+  if (v === null) return '';
+  if (v >= 4.5) return 'status-good';
+  if (v >= 3) return 'status-warn';
+  return 'status-bad';
+}
+
+// ==========================================
+// GENERATE REPORT
+// ==========================================
+function finalizarFormulario() {
+  // Basic validation
+  const nombre = document.getElementById('nombrePunto').value.trim();
+  if (!nombre) { goTab(0); alert('Por favor complete el nombre del punto.'); return; }
+  if (!document.getElementById('nombreCoord').value.trim()) { goTab(0); alert('Complete el nombre del coordinador.'); return; }
+
+  document.getElementById('sendingOverlay').classList.add('open');
+
+  setTimeout(() => {
+    document.getElementById('sendingOverlay').classList.remove('open');
+    buildReport();
+    document.getElementById('reportModal').classList.add('open');
+  }, 1800);
+}
+
+function buildReport() {
+  const punto = document.getElementById('nombrePunto').value.trim() || '—';
+  const coord = document.getElementById('nombreCoord').value.trim() || '—';
+  const ciudad = document.getElementById('ciudad').value.trim() || '—';
+  const fecha = document.getElementById('fechaVisita').value;
+  const hora = document.getElementById('horaVisita').value;
+  const operacion = document.getElementById('tipoOperacion').value || '—';
+  const regente = document.getElementById('nombreRegente').value.trim() || '—';
+  const obsRegente = document.getElementById('obsRegente').value.trim();
+  const recomendaciones = document.getElementById('recomendaciones').value.trim();
+  const compromisos = document.getElementById('compromisos').value.trim();
+  const descNovedades = document.getElementById('descNovedades').value.trim();
+  const novedades = document.querySelector('input[name="novedades"]:checked');
+  const calVisita = document.querySelector('input[name="calVisita"]:checked');
+
+  document.getElementById('reportMeta').textContent = `${punto} · ${ciudad} · ${fecha} ${hora}`;
+
+  // Scores
+  const scoresReg = getScores('rp_', preguntasRegente.length);
+  const avgReg = avg(scoresReg);
+
+  // Mensajeros
+  let mensajerosData = [];
+  for (let i = 0; i < mensajerosCount; i++) {
+    const nombre = document.getElementById(`m_nombre_${i}`)?.value.trim() || `Mensajero #${i+1}`;
+    const tiempo = document.getElementById(`m_tiempo_${i}`)?.value || '—';
+    const obs = document.getElementById(`m_obs_${i}`)?.value.trim() || '';
+    const rec = document.querySelector(`input[name="m_rec_${i}"]:checked`);
+    const scores = getScores(`mp_${i}_`, preguntasMensajero.length);
+    const avgM = avg(scores);
+    mensajerosData.push({ nombre, tiempo, obs, rec: rec ? rec.value : '—', avgM });
+  }
+
+  const avgMensajeros = avg(mensajerosData.map(m => m.avgM).filter(v => v !== null));
+  const promedioGeneral = avg([avgReg, avgMensajeros].filter(v => v !== null));
+
+  // Build summary text
+  const calLabel = calVisita ? calVisita.value : 'No registrada';
+  const novedadLabel = novedades ? novedades.value : 'No registrada';
+
+  let summaryText = `La visita realizada al punto ${punto} (${operacion}) en ${ciudad} por la coordinadora ${coord} `;
+  if (promedioGeneral !== null) {
+    summaryText += `arrojó un puntaje promedio general de ${promedioGeneral.toFixed(1)}/5, lo que indica un nivel ${scoreLabel(promedioGeneral).toLowerCase()}. `;
+  }
+  if (novedadLabel === 'Si' && descNovedades) {
+    summaryText += `Se registraron novedades: "${descNovedades}". `;
+  } else {
+    summaryText += `No se registraron novedades críticas durante la visita. `;
+  }
+  const noRec = mensajerosData.filter(m => m.rec === 'No').length;
+  const revision = mensajerosData.filter(m => m.rec === 'Revision').length;
+  if (noRec > 0) summaryText += `${noRec} mensajero(s) no se recomienda(n) para el punto y requieren atención inmediata. `;
+  if (revision > 0) summaryText += `${revision} mensajero(s) requieren seguimiento adicional. `;
+  if (recomendaciones) summaryText += `Recomendaciones del coordinador: ${recomendaciones}`;
+
+  // RENDER
+  let html = `
+    <div class="report-section">
+      <div class="report-section-title">Datos de la visita</div>
+      <div class="report-row"><span class="rk">Punto</span><span class="rv">${punto}</span></div>
+      <div class="report-row"><span class="rk">Operación</span><span class="rv">${operacion}</span></div>
+      <div class="report-row"><span class="rk">Ciudad</span><span class="rv">${ciudad}</span></div>
+      <div class="report-row"><span class="rk">Fecha y hora</span><span class="rv">${fecha} ${hora}</span></div>
+      <div class="report-row"><span class="rk">Coordinador</span><span class="rv">${coord}</span></div>
+      <div class="report-row"><span class="rk">Regente / encargado</span><span class="rv">${regente}</span></div>
+      <div class="report-row"><span class="rk">Mensajeros evaluados</span><span class="rv">${mensajerosCount}</span></div>
+      <div class="report-row"><span class="rk">Calificación general</span><span class="rv"><span class="status-pill ${statusCls(promedioGeneral)}">${scoreLabel(promedioGeneral)}</span></span></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-title">Evaluación del regente</div>
+      ${preguntasRegente.map((q, i) => {
+        const sel = document.querySelector(`input[name="rp_${i}"]:checked`);
+        const val = sel ? sel.value : '—';
+        return `<div class="report-row"><span class="rk" style="max-width:70%;font-size:12px">${q.substring(0,80)}…</span><span class="rv"><span class="score-badge">${val}</span></span></div>`;
+      }).join('')}
+      ${avgReg !== null ? `<div class="report-row"><span class="rk"><strong>Promedio evaluación regente</strong></span><span class="rv"><span class="score-badge">${avgReg.toFixed(1)}</span></span></div>` : ''}
+      ${obsRegente ? `<div style="margin-top:10px;font-size:12px;color:var(--gray-600)"><strong>Observaciones:</strong> ${obsRegente}</div>` : ''}
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-title">Evaluación de mensajeros</div>
+      ${mensajerosData.map((m, i) => `
+        <div style="background:var(--gray-100);border-radius:var(--radius-md);padding:14px;margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong style="font-size:13px">${m.nombre}</strong>
+            <div style="display:flex;gap:6px;align-items:center">
+              ${m.avgM !== null ? `<span class="score-badge">${m.avgM.toFixed(1)}/5</span>` : ''}
+              <span class="status-pill ${m.rec==='Si'?'status-good':m.rec==='No'?'status-bad':'status-warn'}">
+                ${m.rec==='Si'?'Recomendado':m.rec==='No'?'No recomendado':'Seguimiento'}
+              </span>
+            </div>
+          </div>
+          <div class="report-row"><span class="rk">Tiempo en punto</span><span class="rv">${m.tiempo}</span></div>
+          ${m.obs ? `<div style="font-size:12px;color:var(--gray-600);margin-top:6px"><strong>Obs:</strong> ${m.obs}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-title">Novedades y compromisos</div>
+      <div class="report-row"><span class="rk">¿Hubo novedades?</span><span class="rv">${novedadLabel}</span></div>
+      ${descNovedades ? `<div class="report-row"><span class="rk">Descripción</span><span class="rv" style="max-width:60%;font-size:12px">${descNovedades}</span></div>` : ''}
+      ${recomendaciones ? `<div class="report-row"><span class="rk">Recomendaciones</span><span class="rv" style="max-width:60%;font-size:12px">${recomendaciones}</span></div>` : ''}
+      ${compromisos ? `<div class="report-row"><span class="rk">Compromisos</span><span class="rv" style="max-width:60%;font-size:12px">${compromisos}</span></div>` : ''}
+      <div class="report-row"><span class="rk">Calificación general</span><span class="rv">${calLabel}</span></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-title">Análisis y resumen ejecutivo</div>
+      <div class="summary-box">${summaryText}</div>
+    </div>
+  `;
+
+  document.getElementById('reportBody').innerHTML = html;
+}
+
+function closeModal() {
+  document.getElementById('reportModal').classList.remove('open');
+}
+
+function copyReportText() {
+  const body = document.getElementById('reportBody');
+  const text = body.innerText || body.textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => alert('Resumen copiado al portapapeles.'));
+  }
+}
+</script>
+</body>
+</html>
