@@ -205,7 +205,10 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
   </div>
   <div class="header-info">
     <h1>Informe de Visita</h1>
-    <span class="header-badge">Seguimiento en campo</span>
+    <div style="display:flex; align-items:center; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="openAdmin()" style="width:auto; padding:4px 8px; font-size:10px; color:#fff; border-color:#444;">⚙️ Panel Admin</button>
+      <span class="header-badge">Seguimiento en campo</span>
+    </div>
   </div>
 </header>
 
@@ -225,11 +228,8 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
     <div class="scard-title">Información de la visita</div>
     <div class="field"><label>Punto / Droguería *</label><input id="f_punto" type="text" placeholder="Ej. Cafam Floresta Norte"></div>
     <div class="field"><label>Tipo de operación *</label>
-      <select id="f_operacion">
-        <option value="">Seleccionar...</option>
-        <option>Cafam Comercial</option><option>Cafam Institucional</option>
-        <option>Cafam Biológicos</option><option>Heel Colombia</option>
-      </select>
+      <input id="f_operacion" type="text" list="opsList" placeholder="Escribe o selecciona operación...">
+      <datalist id="opsList"></datalist>
     </div>
     <div class="grid2">
       <div class="field"><label>Ciudad *</label><input id="f_ciudad" type="text" placeholder="Bogotá"></div>
@@ -357,30 +357,96 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
   </div>
 </div>
 
+<div class="modal-wrap" id="adminWrap">
+  <div class="modal" style="padding:20px; background:var(--bg);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:15px; border-bottom:2px solid var(--accent);">
+      <h2 style="font-size:18px; font-weight:700;">⚙️ Configuración Administrativa</h2>
+      <button class="btn btn-ghost" onclick="closeAdmin()" style="width:auto; padding:8px 12px;">Cerrar ✕</button>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">Gestionar Operaciones</div>
+      <div id="adminOpsList" style="margin-bottom:15px;"></div>
+      <div class="field" style="display:flex; gap:10px;">
+        <input id="newOpName" type="text" placeholder="Nueva operación..." style="flex:1;">
+        <button class="btn btn-accent" onclick="addOp()" style="width:auto;">Añadir</button>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">Preguntas Regente (Evaluación 1-5)</div>
+      <div id="adminRQList" style="margin-bottom:15px;"></div>
+      <div class="field">
+        <label>Nueva Pregunta</label>
+        <textarea id="newRQText" placeholder="Texto de la pregunta..."></textarea>
+        <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
+          <label style="font-size:12px;"><input type="checkbox" id="newRQNeg"> Es indicador negativo</label>
+          <button class="btn btn-accent" onclick="addRQ()" style="width:auto;">Añadir Pregunta</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scard">
+      <div class="scard-title">Preguntas Mensajeros (Evaluación 1-5)</div>
+      <div id="adminMQList" style="margin-bottom:15px;"></div>
+      <div class="field">
+        <label>Nueva Pregunta</label>
+        <textarea id="newMQText" placeholder="Texto de la pregunta..."></textarea>
+        <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
+          <label style="font-size:12px;"><input type="checkbox" id="newMQNeg"> Es indicador negativo</label>
+          <button class="btn btn-accent" onclick="addMQ()" style="width:auto;">Añadir Pregunta</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; padding:20px 0;">
+      <button class="btn btn-dark" onclick="saveAdminChanges()">✓ Guardar Todo y Recargar</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const RQ=[
-  ["¿El domiciliario es puntual con su horario de ingreso a la droguería?",false],
-  ["¿Cuenta con excelente presentación personal, dotación completa, sin aretes ni piercings?",false],
-  ["¿Es ágil en la entrega de domicilios, cumpliendo la promesa de entrega del cliente?",false],
-  ["¿Responde positivamente ante solicitudes como entregas fuera de zona, transferencias y horas extras?",false],
-  ["¿Mantiene buen comportamiento y relaciones con compañeros y regentes?",false],
-  ["¿Prioriza sus labores sin distracciones personales durante la jornada?",false],
-  ["¿Garantiza una buena atención al cliente en cada entrega?",false],
-  ["¿Se han generado quejas del cliente hacia el domiciliario?",true],
-  ["¿Tiene buen conocimiento de la zona para realizar entregas rápidas?",false],
-  ["¿Transporta los medicamentos con precaución para que lleguen en perfectas condiciones?",false],
-  ["¿Se han generado quejas por deficiencias en productos por mal transporte?",true],
+let RQ = [];
+let MQ = [];
+let OPS = ["Cafam Comercial", "Cafam Institucional", "Cafam Biológicos", "Heel Colombia"];
+
+const DEFAULT_RQ = [
+  ["¿El domiciliario es puntual con su horario de ingreso a la droguería?", false],
+  ["¿Cuenta con excelente presentación personal, dotación completa, sin aretes ni piercings?", false],
+  ["¿Es ágil en la entrega de domicilios, cumpliendo la promesa de entrega del cliente?", false],
+  ["¿Responde positivamente ante solicitudes como entregas fuera de zona, transferencias y horas extras?", false],
+  ["¿Mantiene buen comportamiento y relaciones con compañeros y regentes?", false],
+  ["¿Prioriza sus labores sin distracciones personales durante la jornada?", false],
+  ["¿Garantiza una buena atención al cliente en cada entrega?", false],
+  ["¿Se han generado quejas del cliente hacia el domiciliario?", true],
+  ["¿Tiene buen conocimiento de la zona para realizar entregas rápidas?", false],
+  ["¿Transporta los medicamentos con precaución para que lleguen en perfectas condiciones?", false],
+  ["¿Se han generado quejas por deficiencias en productos por mal transporte?", true],
 ];
-const MQ=[
-  ["¿Se siente a gusto en el punto o ha tenido alguna novedad negativa?",false],
-  ["¿El trato del regente hacia usted es adecuado y respetuoso?",false],
-  ["¿Cuenta con área de espera o descanso en el punto?",false],
-  ["¿Tiene dotación completa y en buen estado (casco, chaleco, mochila)?",false],
-  ["¿Ha tenido novedades con temas de pago?",true],
-  ["¿Siente que la comunicación con el coordinador es adecuada y oportuna?",false],
-  ["¿La plataforma tecnológica le funciona correctamente?",false],
-  ["¿Ha recibido capacitación suficiente sobre procesos y protocolos del cliente?",false],
+const DEFAULT_MQ = [
+  ["¿Se siente a gusto en el punto o ha tenido alguna novedad negativa?", false],
+  ["¿El trato del regente hacia usted es adecuado y respetuoso?", false],
+  ["¿Cuenta con área de espera o descanso en el punto?", false],
+  ["¿Tiene dotación completa y en buen estado (casco, chaleco, mochila)?", false],
+  ["¿Ha tenido novedades con temas de pago?", true],
+  ["¿Siente que la comunicación con el coordinador es adecuada y oportuna?", false],
+  ["¿La plataforma tecnológica le funciona correctamente?", false],
+  ["¿Ha recibido capacitación suficiente sobre procesos y protocolos del cliente?", false],
 ];
+
+function loadConfig() {
+  const config = JSON.parse(localStorage.getItem('quick_visit_config') || '{}');
+  RQ = config.RQ || DEFAULT_RQ;
+  MQ = config.MQ || DEFAULT_MQ;
+  OPS = config.OPS || OPS;
+}
+
+function saveConfig() {
+  localStorage.setItem('quick_visit_config', JSON.stringify({ RQ, MQ, OPS }));
+}
+
+loadConfig();
+
 const PLABELS=["Fachada de la droguería","Mensajeros","Colaboradores del punto","Foto adicional","Foto adicional","Foto adicional"];
 let mCount=1;
 const photoData={};
@@ -389,6 +455,7 @@ const photoData={};
   const now=new Date();
   document.getElementById('f_fecha').value=now.toISOString().split('T')[0];
   document.getElementById('f_hora').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  initOps();
   renderRQ();renderMensajeros();
 })();
 
@@ -407,6 +474,83 @@ function renderRQ(){
         <div class="stars">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rq${i}" value="${n}"><span class="star-pip">${n}</span></label>`).join('')}</div>
         <span class="score-lbl">Alto</span></div>
     </div>`).join('');
+}
+
+function initOps() {
+  const select = document.getElementById('f_operacion');
+  const dl = document.getElementById('opsList');
+  if (dl) {
+    dl.innerHTML = OPS.map(op => `<option value="${op}">`).join('');
+  }
+  if (select && select.tagName === 'SELECT') {
+    select.innerHTML = '<option value="">Seleccionar...</option>' + OPS.map(op => `<option value="${op}">${op}</option>`).join('');
+  }
+}
+
+function openAdmin() {
+  renderAdminOps();
+  renderAdminQs();
+  document.getElementById('adminWrap').classList.add('open');
+}
+function closeAdmin() {
+  document.getElementById('adminWrap').classList.remove('open');
+}
+
+function renderAdminOps() {
+  const container = document.getElementById('adminOpsList');
+  container.innerHTML = OPS.map((op, i) => `
+    <div style="display:flex; justify-content:space-between; padding:8px; background:var(--bg); border-radius:8px; margin-bottom:5px; align-items:center;">
+      <span>${op}</span>
+      <button onclick="removeOp(${i})" style="color:var(--red); background:none; border:none; cursor:pointer; font-weight:700;">Eliminar</button>
+    </div>`).join('');
+}
+
+function renderAdminQs() {
+  const rqContainer = document.getElementById('adminRQList');
+  rqContainer.innerHTML = RQ.map((q, i) => `
+    <div style="padding:10px; background:var(--bg); border-radius:8px; margin-bottom:8px; font-size:13px;">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${i+1}. ${q[0]}</strong>
+        <button onclick="removeRQ(${i})" style="color:var(--red); background:none; border:none; cursor:pointer;">Eliminar</button>
+      </div>
+      <span style="font-size:10px; color:var(--ink4);">${q[1]?'Negativo':'Positivo'}</span>
+    </div>`).join('');
+
+  const mqContainer = document.getElementById('adminMQList');
+  mqContainer.innerHTML = MQ.map((q, i) => `
+    <div style="padding:10px; background:var(--bg); border-radius:8px; margin-bottom:8px; font-size:13px;">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${i+1}. ${q[0]}</strong>
+        <button onclick="removeMQ(${i})" style="color:var(--red); background:none; border:none; cursor:pointer;">Eliminar</button>
+      </div>
+      <span style="font-size:10px; color:var(--ink4);">${q[1]?'Negativo':'Positivo'}</span>
+    </div>`).join('');
+}
+
+function addOp() {
+  const name = document.getElementById('newOpName').value.trim();
+  if (name) { OPS.push(name); document.getElementById('newOpName').value = ''; renderAdminOps(); }
+}
+function removeOp(i) { OPS.splice(i, 1); renderAdminOps(); }
+
+function addRQ() {
+  const text = document.getElementById('newRQText').value.trim();
+  const isNeg = document.getElementById('newRQNeg').checked;
+  if (text) { RQ.push([text, isNeg]); document.getElementById('newRQText').value = ''; renderAdminQs(); }
+}
+function removeRQ(i) { RQ.splice(i, 1); renderAdminQs(); }
+
+function addMQ() {
+  const text = document.getElementById('newMQText').value.trim();
+  const isNeg = document.getElementById('newMQNeg').checked;
+  if (text) { MQ.push([text, isNeg]); document.getElementById('newMQText').value = ''; renderAdminQs(); }
+}
+function removeMQ(i) { MQ.splice(i, 1); renderAdminQs(); }
+
+function saveAdminChanges() {
+  saveConfig();
+  alert('Configuración guardada correctamente. La página se recargará.');
+  location.reload();
 }
 
 function adjCount(d){
